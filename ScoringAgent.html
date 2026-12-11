@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFP scoring agent by Dilipkumar N P</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact procurement tool; work, not marketing.
+   IDEA: the bid evaluation sheet a sourcing committee signs off, made live.
+   PICTURE: the ranked scorecard itself, with stacked criterion bars and the recommendation in a mint field.
+   COLOUR and TYPE: black and white plus one mint field; Space Grotesk 700 for figures and titles, Inter for text.
+   LAYOUT: recommendation + scorecard first; then weights beside the evidence table; then vendor responses and the audit log. */
+:root{color-scheme:light;--bg:#FBF8F1;--ink:#14213D;--mute:#5A6275;--line:#E6DFD0;--soft:#F3EEE2;--mint:#DCE4F2;--fieldbg:#14213D;--fieldink:#FBF8F1;--warn:#B42318}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 14px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.steps{display:flex;flex-wrap:wrap;gap:6px 0;margin:18px 0 0;padding:0;list-style:none;font-size:14px}
+.steps li{display:flex;align-items:center;gap:8px;padding-right:14px}
+.steps li+li::before{content:"→";color:var(--mute)}
+.steps li:last-child{font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.field{background:var(--fieldbg);color:var(--fieldink);padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--line)}
+.field .k{font-size:14px;font-weight:600}
+.field .who{font-family:"Space Grotesk";font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.05}
+.field .big{font-family:"Space Grotesk";font-size:clamp(56px,8vw,88px);font-weight:700;line-height:1}
+.field p{margin:0;font-size:15px}
+.board{padding:clamp(22px,3vw,40px)}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.6em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:inherit;font:inherit;min-height:44px}
+.row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row.sel .nm{text-decoration:underline;text-underline-offset:4px}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bar{display:flex;height:22px;background:var(--soft)}
+.bar i{display:block;height:100%}
+.tot{font-family:"Space Grotesk";font-weight:700;font-size:20px;text-align:right;white-space:nowrap}
+.out .bar{background:repeating-linear-gradient(45deg,var(--soft) 0 6px,transparent 6px 12px)}
+.out .tot{color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px}.legend b{width:12px;height:12px;display:inline-block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,48px)}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center;margin-bottom:14px}
+.w label{font-weight:600;font-size:15px}.w small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.4}
+.w output{text-align:right;font-family:"Space Grotesk";font-weight:700}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);height:28px}
+.sum{font-size:14px;padding:8px 10px;background:var(--soft)}
+.ko{margin-top:18px;font-size:14px}.ko li{margin-bottom:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:10px 6px;vertical-align:top}
+td.s{white-space:nowrap;font-family:"Space Grotesk";font-weight:700}
+q{font-style:italic}
+.ok{white-space:nowrap}.flag{color:var(--warn);font-weight:600}
+select{font:15px Inter;min-height:40px;padding:0 6px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.vend{border-top:1px solid var(--line);padding:12px 0}
+.vend summary{cursor:pointer;font-weight:600;min-height:32px}
+textarea,input[type=text]{width:100%;font:16px/1.5 Inter,sans-serif;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.status{font-size:14px;color:var(--mute)}
+.log{font-size:14px;list-style:none;padding:0;margin:0}.log li{padding:6px 0;border-bottom:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute)}
+.dialog{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dialog.on{display:flex}.dialog>div{background:var(--bg);padding:24px;max-width:460px;width:100%;border:1px solid var(--ink)}
+.demo-note{margin:20px 0 0;padding:14px 16px;background:var(--mint);color:var(--ink);max-width:82ch}.tag{display:inline-block;font:600 12px Inter,sans-serif;padding:3px 8px;background:var(--mint);color:var(--ink);margin-left:8px;vertical-align:middle;white-space:nowrap}fieldset.off{border:0;padding:0;margin:0;min-width:0;opacity:.55}
+.by{margin:-2px 0 12px;font-size:17px;color:var(--ink)}
+.brief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);background:var(--soft);padding:clamp(18px,2.5vw,32px)}.brief p{margin:0 0 10px}.brief ul{margin:0;padding-left:20px}.brief li{margin-bottom:4px}
+@media(max-width:860px){.hero,.grid2,.demo-note{margin:20px 0 0;padding:14px 16px;background:var(--mint);color:var(--ink);max-width:82ch}.tag{display:inline-block;font:600 12px Inter,sans-serif;padding:3px 8px;background:var(--mint);color:var(--ink);margin-left:8px;vertical-align:middle;white-space:nowrap}fieldset.off{border:0;padding:0;margin:0;min-width:0;opacity:.55}
+.brief{grid-template-columns:minmax(0,1fr)}.field{border-right:0}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.row{grid-template-columns:7em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:flex-basis .4s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+<h1>RFP scoring agent</h1>
+<p class="by">Built by <strong>Dilipkumar N P</strong></p>
+<p class="lede">An AI agent reads each vendor's RFP response, checks the must-haves, scores every criterion with a quote as evidence, and ranks the bids. People set the weights, check the flags and make the award.</p>
+<ol class="steps"><li>Ingest responses</li><li>Knock-out check</li><li>Score with evidence</li><li>Verify quotes</li><li>Human review and award</li></ol>
+<p class="demo-note"><strong>Public preview.</strong> Everything here works on sample vendor responses: weights, scores, evidence, knock-outs, overrides and the audit log. The live AI steps, reading a new vendor's sheet and scoring it with evidence, are marked <strong>Dilip will show this in the demo</strong>, and he will walk through them live on a call.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap brief">
+<div><h2>The RFP</h2>
+<p><strong>Buyer:</strong> Kaveri Software, a mid-sized IT company with about 4,000 employees on one Bangalore campus.</p>
+<p><strong>Need:</strong> replace several small vendors with one integrated facility management partner, on a 3-year contract.</p>
+<p><strong>Scope, six service lines:</strong> housekeeping, security, MEP maintenance (AC, power backup, lifts, plumbing), landscaping, pantry, and an employee helpdesk.</p></div>
+<div><h2>What vendors must tell us</h2>
+<ul><li>Annual fee for the full scope</li><li>Which service lines they deliver with their own staff, and which through partners</li><li>Uptime for critical systems and response time for P1 (critical) issues</li><li>Years in facility management and client references</li><li>Certifications held (ISO 45001 is mandatory)</li><li>Penalties they accept for missed service levels</li><li>Site team size and staff attrition</li></ul></div>
+</div></section>
+
+<section class="hero" aria-label="Recommendation and scorecard">
+<div class="field" id="rec"></div>
+<div class="board"><h2>Scorecard</h2><div id="board"></div><div class="legend" id="legend"></div></div>
+</section>
+
+<section class="band"><div class="wrap grid2">
+<div>
+<h2>Weights</h2>
+<div id="weights"></div>
+<div class="sum" id="wsum"></div>
+<div class="ko"><strong>Knock-outs (pass or fail)</strong><ul id="kos"></ul></div>
+</div>
+<div>
+<h2 id="dh">Evidence</h2>
+<div class="tabs" id="tabs" role="group" aria-label="Choose vendor"></div>
+<div id="ko-detail" class="note"></div>
+<table class="stack"><thead><tr><th>Criterion</th><th>Score</th><th>Evidence from the response</th><th>Check</th><th>Override</th></tr></thead><tbody id="detail"></tbody></table>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap grid2">
+<div>
+<h2>Vendor responses</h2>
+<p class="note">Kaveri Software's RFP: integrated facility management, Bangalore campus, 3-year contract.</p>
+<div class="actions"><button class="pri" id="runAll" disabled>Score all with AI</button><span class="tag">Dilip will show this in the demo</span><span class="status" id="status" role="status"></span></div>
+<div id="vlist"></div>
+</div>
+<div>
+<h2>Add a vendor <span class="tag">Dilip will show this in the demo</span></h2>
+<p class="note">In the demo, Dilip uploads a vendor's filled-in RFP sheet here and the AI scores it live, quoting the evidence for each score.</p><!-- -->
+<fieldset class="off" disabled>
+<label for="nv" class="note">Vendor name</label><input type="text" id="nv" placeholder="e.g. Nova Facilities">
+<label for="nt" class="note" style="display:block;margin-top:10px">Response text (paste it, or upload one Excel, CSV or text file per vendor)</label><textarea id="nt"></textarea>
+<div class="actions"><button id="addV">Add vendor</button><label class="btn" style="display:inline-flex;align-items:center">Upload response sheets<input type="file" id="files" accept=".xlsx,.xls,.csv,.txt,.md" multiple hidden></label></div>
+</fieldset>
+<h2 style="margin-top:24px">Audit log</h2>
+<ul class="log" id="log"></ul>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap note">Vendors and responses are fictional sample data. Price is scored by formula (lowest qualified price ÷ vendor price × 5); the AI only extracts the figure. Scores whose quote can't be found word for word in the response, or with confidence under 60%, are flagged for review.</div></footer>
+
+<div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+<h2 id="dlgT">Reason for override</h2><p class="note" id="dlgS"></p>
+<input type="text" id="dlgR" placeholder="e.g. Reference check confirmed 99.9% uptime">
+<div class="actions"><button class="pri" id="dlgOk">Save override</button><button id="dlgNo">Cancel</button></div>
+</div></div>
+
+<script>
+{
+const CR=[
+ {id:'price',name:'Price',w:30,d:'Formula, not AI'},
+ {id:'tech',name:'Scope coverage',w:25,d:'5 = all six lines in-house; 3 = one line subcontracted or missing; 1 = several missing'},
+ {id:'sla',name:'Service levels',w:20,d:'5 = 99.5%+ uptime and P1 response ≤ 1 hour; 1 = no firm commitment'},
+ {id:'exp',name:'Experience and references',w:15,d:'5 = 10+ years and 4+ relevant references; 1 = under 3 years'},
+ {id:'risk',name:'Risk and compliance',w:10,d:'Certifications, penalty terms accepted, staffing stability'}];
+const KO=[{id:'iso',name:'ISO 45001 (occupational safety) certified'},{id:'yrs',name:'At least 3 years in facility management'}];
+const SH=['var(--ink)','color-mix(in srgb,var(--ink) 72%,var(--bg))','color-mix(in srgb,var(--ink) 50%,var(--bg))','color-mix(in srgb,var(--ink) 32%,var(--bg))','color-mix(in srgb,var(--ink) 18%,var(--bg))'];
+const r=(price,ko,s)=>({price,ko,s});
+const e=(score,ev,why,conf)=>({score,ev,why,conf});
+let V=[
+ {id:'apex',name:'Apex FM',text:`Section | RFP question | Vendor response
+Commercial | Annual fee for the full scope (INR, excl. GST) | ₹4.20 crore, fixed for three years.
+Scope | Which of the six service lines will you deliver in-house, and which through partners? | All six service lines are delivered by our own staff, including housekeeping, security, MEP maintenance, landscaping, pantry and helpdesk.
+Service levels | Uptime commitment for critical MEP systems | We commit to 99.5% uptime on critical MEP systems, with a 2-hour response for P1 issues.
+Service levels | Response time for P1 (critical) issues | 2-hour response, 24x7.
+Experience | Years in facility management | Apex has 12 years in facility management and serves three tech parks in Bangalore.
+Experience | Relevant client references | Orion Tech Park, Lakeview Campus and Silverline Park; reference letters attached.
+Compliance | ISO certifications held | Apex is ISO 45001 and ISO 41001 certified.
+Risk | Penalty terms for SLA breaches | We accept penalties up to 10% of monthly fee for SLA breaches.
+Risk | Staffing and attrition | Site team of 140 with annual attrition of 8%.`,
+  res:r(4.2,{iso:{pass:true,ev:'Apex is ISO 45001 and ISO 41001 certified.'},yrs:{pass:true,ev:'Apex has 12 years in facility management'}},{tech:e(5,'All six service lines are delivered by our own staff','All six lines in-house',.92),sla:e(4,'We commit to 99.5% uptime on critical MEP systems, with a 2-hour response for P1 issues.','Strong uptime, P1 response slower than 1 hour',.85),exp:e(4,'Apex has 12 years in facility management and serves three tech parks in Bangalore','12 years, three references',.88),risk:e(4,'We accept penalties up to 10% of monthly fee for SLA breaches.','Good penalty terms, two ISO certifications',.55)})},
+ {id:'core',name:'CoreServe',text:`Section | RFP question | Vendor response
+Commercial | Annual fee for the full scope (INR, excl. GST) | ₹4.65 crore per year.
+Scope | Which of the six service lines will you deliver in-house, and which through partners? | Housekeeping, security, MEP maintenance, landscaping and helpdesk in-house. Pantry services are delivered through our partner Grainhouse Catering.
+Service levels | Uptime commitment for critical MEP systems | SLA: 99.7% uptime on critical systems and a 1-hour response for P1 issues, tracked on a live dashboard.
+Service levels | Response time for P1 (critical) issues | 1-hour response, 24x7.
+Experience | Years in facility management | CoreServe has 15 years of experience and five references from large corporate campuses.
+Experience | Relevant client references | Five corporate campus references; contact details attached.
+Compliance | ISO certifications held | Certifications: ISO 45001, ISO 41001 and ISO 14001.
+Risk | Penalty terms for SLA breaches | Penalties of up to 15% of monthly fee accepted.
+Risk | Staffing and attrition | Site team of 150; attrition not specified.`,
+  res:r(4.65,{iso:{pass:true,ev:'Certifications: ISO 45001, ISO 41001 and ISO 14001.'},yrs:{pass:true,ev:'CoreServe has 15 years of experience'}},{tech:e(4,'Pantry services are delivered through our partner Grainhouse Catering.','Five of six in-house; pantry via partner',.9),sla:e(5,'SLA: 99.7% uptime on critical systems and a 1-hour response for P1 issues','Best SLA offered',.93),exp:e(5,'CoreServe has 15 years of experience and five references from large corporate campuses.','15 years, five references',.9),risk:e(4,'Penalties of up to 15% of monthly fee accepted.','Strong terms; partner adds some dependency',.8)})},
+ {id:'bright',name:'Brightline',text:`Section | RFP question | Vendor response
+Commercial | Annual fee for the full scope (INR, excl. GST) | ₹3.80 crore per year.
+Scope | Which of the six service lines will you deliver in-house, and which through partners? | Housekeeping, security, MEP maintenance, pantry and helpdesk are in-house; landscaping will be subcontracted to a local vendor.
+Service levels | Uptime commitment for critical MEP systems | SLA of 99% uptime and a 4-hour P1 response.
+Service levels | Response time for P1 (critical) issues | 4-hour response during business hours.
+Experience | Years in facility management | Brightline has 7 years in the industry.
+Experience | Relevant client references | Two references available on request.
+Compliance | ISO certifications held | We hold ISO 45001 certification.
+Risk | Penalty terms for SLA breaches | Penalties accepted up to 5% of monthly fee.
+Risk | Staffing and attrition | Not specified.`,
+  res:r(3.8,{iso:{pass:true,ev:'We hold ISO 45001 certification.'},yrs:{pass:true,ev:'Brightline has 7 years in the industry'}},{tech:e(3,'landscaping will be subcontracted to a local vendor','One line subcontracted',.88),sla:e(3,'SLA of 99% uptime and a 4-hour P1 response.','Moderate commitments',.86),exp:e(3,'Brightline has seven years in the industry with two references.','7 years, two references',.8),risk:e(3,'Penalties accepted up to 5% of monthly fee.','Low penalty cap',.82)})},
+ {id:'delta',name:'Delta Facilities',text:`Section | RFP question | Vendor response
+Commercial | Annual fee for the full scope (INR, excl. GST) | ₹3.10 crore per year.
+Scope | Which of the six service lines will you deliver in-house, and which through partners? | Housekeeping, MEP maintenance, pantry and helpdesk. Security and landscaping are not part of this offer.
+Service levels | Uptime commitment for critical MEP systems | Response times are best effort, with P1 issues attended the same day.
+Service levels | Response time for P1 (critical) issues | Same day.
+Experience | Years in facility management | Delta has been operating for 4 years.
+Experience | Relevant client references | Not provided.
+Compliance | ISO certifications held | ISO 45001 certification: application in progress.
+Risk | Penalty terms for SLA breaches | Not specified.
+Risk | Staffing and attrition | Not specified.`,
+  res:r(3.1,{iso:{pass:false,ev:'ISO 45001 certification: application in progress.'},yrs:{pass:true,ev:'Delta has been operating for 4 years.'}},{tech:e(2,'Security and landscaping are not part of this offer.','Two lines missing',.9),sla:e(1,'Response times are best effort, with P1 issues attended the same day.','No firm SLA',.9),exp:e(2,'Delta has been operating for 4 years.','Short track record, no references',.8),risk:e(1,'ISO 45001 certification: application in progress.','Missing mandatory certification',.9)})}
+];
+let sel='apex',log=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[“”"]/g,'').replace(/\s+/g,' ').trim();
+const grounded=(v,q)=>!!q&&norm(v.text).includes(norm(q));
+const qual=v=>v.res&&KO.every(k=>v.res.ko?.[k.id]?.pass);
+const scoreOf=(v,c)=>{
+ if(c==='price'){const ps=V.filter(x=>qual(x)&&x.res.price>0).map(x=>x.res.price);if(!ps.length||!(v.res.price>0))return 0;return 5*Math.min(...ps)/v.res.price}
+ return v.ov?.[c]?.score??v.res.s?.[c]?.score??0};
+const parts=v=>{const tw=CR.reduce((a,c)=>a+c.w,0)||1;return CR.map(c=>c.w*scoreOf(v,c.id)/5/tw*100)};
+const total=v=>parts(v).reduce((a,b)=>a+b,0);
+const flagsOf=v=>!v.res?[]:CR.filter(c=>c.id!=='price').filter(c=>{const s=v.res.s?.[c.id];return !v.ov?.[c.id]&&(!s||!grounded(v,s.ev)||s.conf<.6)});
+const fmt=n=>n.toFixed(1);
+const ranked=()=>V.filter(v=>v.res).sort((a,b)=>(qual(b)-qual(a))||(total(b)-total(a)));
+
+function renderRec(){
+ const q=ranked().filter(qual);
+ if(!q.length){$('rec').innerHTML='<div class="k">Recommendation</div><div class="who">No qualified bids yet</div><p>Score the vendor responses to see a recommendation.</p>';return}
+ const a=q[0],b=q[1],m=b?total(a)-total(b):null,fl=flagsOf(a).length,out=V.filter(v=>v.res&&!qual(v));
+ let note=m!==null&&m<3?`Close call: ${esc(b.name)} is ${fmt(m)} points behind. Send both to negotiation; the committee decides.`:m!==null?`Leads ${esc(b.name)} by ${fmt(m)} points.`:'Only qualified bid.';
+ $('rec').innerHTML=`<div class="k">Recommended for award</div><div class="who">${esc(a.name)}</div><div class="big">${fmt(total(a))}</div><p>out of 100. ${note}</p>`+
+ (fl?`<p><strong>${fl} score${fl>1?'s':''} flagged</strong> for human review before award.</p>`:'')+
+ (out.length?`<p>Knocked out: ${out.map(v=>esc(v.name)).join(', ')}.</p>`:'')}
+function renderBoard(){
+ $('board').innerHTML=ranked().map(v=>{const q=qual(v),p=parts(v),f=flagsOf(v).length;
+  return `<button class="row ${q?'':'out'} ${v.id===sel?'sel':''}" data-id="${esc(v.id)}"><span class="nm">${esc(v.name)}<small>₹${v.res.price!=null?esc(v.res.price.toFixed(2)):'?'} Cr${f?` · ${f} flag${f>1?'s':''}`:''}</small></span><span class="bar">${q?p.map((x,i)=>`<i style="flex:0 0 ${x}%;background:${SH[i]}"></i>`).join(''):''}</span><span class="tot">${q?fmt(total(v)):'Out'}</span></button>`}).join('')+
+  V.filter(v=>!v.res).map(v=>`<button class="row" data-id="${esc(v.id)}"><span class="nm">${esc(v.name)}<small>Not scored yet</small></span><span class="bar"></span><span class="tot">–</span></button>`).join('');
+ $('legend').innerHTML=CR.map((c,i)=>`<span><b style="background:${SH[i]}"></b>${esc(c.name)}</span>`).join('')}
+function renderWeights(){
+ $('weights').innerHTML=CR.map(c=>`<div class="w"><label for="w-${c.id}">${esc(c.name)}</label><output id="o-${c.id}">${c.w}%</output><input type="range" id="w-${c.id}" min="0" max="50" step="5" value="${c.w}" data-c="${c.id}"><small>${esc(c.d)}</small></div>`).join('');
+ $('kos').innerHTML=KO.map(k=>`<li>${esc(k.name)}</li>`).join('');renderSum()}
+function renderSum(){const t=CR.reduce((a,c)=>a+c.w,0);$('wsum').innerHTML=t===100?'Weights total 100%.':`<span class="flag">Weights total ${t}%.</span> Scores are rescaled to 100, but agree a 100% split before bids open.`}
+function renderDetail(){
+ const v=V.find(x=>x.id===sel)||V[0];if(!v)return;sel=v.id;
+ $('tabs').innerHTML=V.map(x=>`<button aria-pressed="${x.id===sel}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('');
+ $('dh').textContent='Evidence: '+v.name;
+ if(!v.res){$('ko-detail').textContent='Not scored yet. Use "Score all with AI".';$('detail').innerHTML='';return}
+ $('ko-detail').innerHTML=KO.map(k=>{const o=v.res.ko?.[k.id];return `<div>${o?.pass?'Pass':'<span class="flag">Fail</span>'}: ${esc(k.name)}${o?.ev?` · <q>${esc(o.ev)}</q>`:''}</div>`}).join('');
+ $('detail').innerHTML=CR.map(c=>{
+  if(c.id==='price')return `<tr><td>${esc(c.name)}</td><td class="s">${scoreOf(v,'price').toFixed(2)}</td><td>Annual fee ₹${v.res.price!=null?esc(v.res.price.toFixed(2)):'?'} crore, scored by formula</td><td class="ok">Calculated</td><td></td></tr>`;
+  const s=v.res.s?.[c.id]||{},ov=v.ov?.[c.id],g=grounded(v,s.ev),lc=(s.conf??0)<.6;
+  const chk=ov?'Overridden':!s.ev?'<span class="flag">No evidence</span>':!g?'<span class="flag">Quote not in response</span>':lc?`<span class="flag">Low confidence (${Math.round(s.conf*100)}%)</span>`:`Quote found · ${Math.round(s.conf*100)}%`;
+  return `<tr><td>${esc(c.name)}</td><td class="s">${scoreOf(v,c.id)} / 5</td><td>${s.ev?`<q>${esc(s.ev)}</q>`:''}<div class="note">${esc(ov?'Override: '+ov.reason:s.why||'')}</div></td><td>${chk}</td><td><select aria-label="Override ${esc(c.name)}" data-o="${c.id}"><option value="">Keep</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join('')}</select></td></tr>`}).join('')}
+function renderList(){
+ $('vlist').innerHTML=V.map(v=>`<details class="vend"><summary>${esc(v.name)}${v.res?'':' (not scored)'}</summary><textarea data-x="${esc(v.id)}" aria-label="Response from ${esc(v.name)}">${esc(v.text)}</textarea><div class="actions"><button data-s="${esc(v.id)}" disabled>Rescore with AI</button><span class="tag">Dilip will show this in the demo</span><button data-del="${esc(v.id)}">Remove</button></div></details>`).join('')}
+function renderLog(){$('log').innerHTML=log.length?log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join(''):'<li class="note">Weight changes, AI runs and overrides appear here.</li>'}
+function all(){renderRec();renderBoard();renderDetail();renderLog()}
+const stamp=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const addLog=m=>{log.push(stamp()+' · '+m);renderLog()};
+
+document.addEventListener('input',ev=>{const t=ev.target;
+ if(t.dataset.c){const c=CR.find(x=>x.id===t.dataset.c);c.w=+t.value;$('o-'+c.id).textContent=c.w+'%';renderSum();renderRec();renderBoard()}
+ if(t.dataset.x){const v=V.find(x=>x.id===t.dataset.x);if(v)v.text=t.value}});
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.dataset.c){const c=CR.find(x=>x.id===t.dataset.c);addLog(`Weight for ${c.name} set to ${c.w}%`)}
+ if(t.dataset.o&&t.value){openDlg(t.dataset.o,+t.value);t.value=''}});
+let pend=null;
+function openDlg(c,n){const v=V.find(x=>x.id===sel);pend={c,n,v};$('dlgS').textContent=`${v.name} · ${CR.find(x=>x.id===c).name}: change to ${n} / 5`;$('dlgR').value='';$('dlg').classList.add('on');$('dlgR').focus()}
+const closeDlg=()=>{$('dlg').classList.remove('on');pend=null};
+$('dlgNo').onclick=closeDlg;
+$('dlgOk').onclick=()=>{const r=$('dlgR').value.trim();if(!r){$('dlgR').placeholder='A reason is required';$('dlgR').focus();return}
+ const {c,n,v}=pend;const old=scoreOf(v,c);v.ov=v.ov||{};v.ov[c]={score:n,reason:r};addLog(`${v.name}: ${CR.find(x=>x.id===c).name} ${old} → ${n} (${r})`);closeDlg();all()};
+$('dlg').addEventListener('keydown',ev=>{if(ev.key==='Escape')closeDlg();if(ev.key==='Enter')$('dlgOk').click()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.id||b.dataset.t){sel=b.dataset.id||b.dataset.t;renderBoard();renderDetail()}
+ if(b.dataset.s)runOne(V.find(x=>x.id===b.dataset.s));
+ if(b.dataset.del){const v=V.find(x=>x.id===b.dataset.del);V=V.filter(x=>x!==v);addLog(`Removed ${v.name}`);if(sel===v.id)sel=V[0]?.id;renderList();all()}});
+function addVendor(name,text){const id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);V.push({id,name,text,res:null});sel=id;addLog(`Added ${name}`);renderList();all()}
+$('addV').onclick=()=>{const n=$('nv').value.trim(),t=$('nt').value.trim();if(!n||!t){$('status').textContent='Add a name and the response text.';return}addVendor(n,t);$('nv').value='';$('nt').value=''};
+let XL=null;
+const loadXL=()=>XL||(XL=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{XL=null;no(new Error('Could not load the Excel reader'))};document.head.appendChild(sc)}));
+async function fileText(f){
+ if(!/\.xlsx?$/i.test(f.name))return f.text();
+ const X=await loadXL();const wb=X.read(await f.arrayBuffer(),{type:'array'});
+ return wb.SheetNames.map(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,blankrows:false}).map(r=>r.filter(c=>c!==''&&c!=null).join(' | ')).filter(Boolean).join('\n')).join('\n')}
+const vname=f=>f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s*RFP response\s*/i,' ').trim();
+$('files').onchange=async ev=>{for(const f of ev.target.files){try{addVendor(vname(f),await fileText(f));$('status').textContent=`Loaded ${f.name}. Click "Score all with AI" or "Rescore with AI" to score it.`}catch(err){$('status').textContent=`Could not read ${f.name}: ${err.message}`}}ev.target.value=''};
+
+let sample=null;
+const prompt=v=>`You are a procurement evaluator scoring one vendor's response to an RFP for integrated facility management of a Bangalore campus (3-year contract; six service lines: housekeeping, security, MEP maintenance, landscaping, pantry, helpdesk).
+Use ONLY the response text below. Every "ev" must be an exact sentence or phrase copied word for word from the response, or "" if the response does not address it.
+Knock-outs: iso = holds ISO 45001 certification now (in progress = false); yrs = at least 3 years in facility management.
+Rubrics (score 1-5):
+tech: 5 all six lines in-house; 4 five in-house and one through a partner; 3 one line subcontracted or missing; 2 two missing; 1 three or more missing.
+sla: 5 uptime 99.5%+ and P1 response 1 hour or less; 4 99.5%+ with P1 within 2 hours; 3 around 99% or P1 within 4 hours; 2 weak; 1 no firm commitment.
+exp: 5 10+ years and 4+ relevant references; 4 10+ years and 2-3 references; 3 5-9 years; 2 3-4 years; 1 under 3 years.
+risk: certifications held, penalty terms accepted, staffing stability. 5 strong on all; 1 major gaps.
+If something is not addressed, score 1 with confidence 0.3. confidence is 0-1.
+Return JSON only, exactly this shape:
+{"price":number|null (annual fee in INR crore),"ko":{"iso":{"pass":bool,"ev":""},"yrs":{"pass":bool,"ev":""}},"s":{"tech":{"score":n,"ev":"","why":"under 12 words","conf":n},"sla":{...},"exp":{...},"risk":{...}}}
+
+Response from ${v.name}:
+"""${v.text}"""`;
+async function runOne(v,quiet){
+ if(!v)return;if(!sample){$('status').textContent='AI scoring is not available in this view. Showing the saved sample scores.';return}
+ $('status').textContent=`Scoring ${v.name}…`;
+ try{const j=await sample.json(prompt(v),{modelTier:'default'});
+  if(!j||!j.s||!j.ko)throw {message:'unexpected answer'};
+  v.res={price:typeof j.price==='number'?j.price:null,ko:j.ko,s:j.s};v.ov={};
+  const f=flagsOf(v).length;addLog(`AI scored ${v.name}${f?` · ${f} flagged for review`:''}`);
+  if(!quiet)$('status').textContent=`Scored ${v.name}.`;renderList();all();return true}
+ catch(err){$('status').textContent=err?.code==='rate_limited'?'AI is busy. Wait a minute and try again.':err?.code==='not_granted'?'AI scoring was not allowed in this view.':`Could not score ${v.name}: ${err?.message||'error'}`;return false}}
+$('runAll').onclick=async()=>{const b=$('runAll');b.disabled=true;let n=0;for(const v of V.slice()){if(await runOne(v,true))n++;else break}b.disabled=false;if(n)$('status').textContent=`AI scored ${n} vendor${n>1?'s':''}.`};
+
+renderWeights();renderList();all();
+
+}
+</script>
+</body>
+</html>
